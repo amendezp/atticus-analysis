@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Atticus Lifecycle Opportunity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   DESIGN SYSTEM
+   ============================================ */
+:root {
+  --navy: #1a1a2e;
+  --navy-light: #16213e;
+  --blue: #3f69fe;
+  --blue-light: #5a82ff;
+  --coral: #e94560;
+  --coral-light: #ff6b81;
+  --green: #0ead69;
+  --green-light: #2ed889;
+  --amber: #f59e0b;
+  --neutral-50: #fafafa;
+  --neutral-100: #f5f5f7;
+  --neutral-200: #e5e5e5;
+  --neutral-300: #d4d4d4;
+  --neutral-400: #a3a3a3;
+  --neutral-500: #737373;
+  --neutral-600: #525252;
+  --neutral-700: #404040;
+  --neutral-800: #262626;
+  --text-dark: #1a1a2e;
+  --text-light: #ffffff;
+  --text-muted: #64748b;
+
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono: 'SF Mono', 'Fira Code', 'Fira Mono', monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* RESET */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--font);
+  color: var(--text-dark);
+  background: var(--neutral-50);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ============================================
+   PROGRESS BAR
+   ============================================ */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--coral));
+  z-index: 1000;
+  width: 0%;
+  transition: width 0.1s linear;
+}
+
+/* ============================================
+   DOT NAVIGATION
+   ============================================ */
+.dot-nav {
+  position: fixed;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dot-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.dot-nav .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--neutral-300);
+  transition: all 0.3s var(--ease-out);
+  flex-shrink: 0;
+}
+.dot-nav a.active .dot,
+.dot-nav a:hover .dot {
+  background: var(--blue);
+  transform: scale(1.4);
+  box-shadow: 0 0 0 4px rgba(63, 105, 254, 0.2);
+}
+.dot-nav .label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--neutral-400);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: all 0.3s var(--ease-out);
+  white-space: nowrap;
+}
+.dot-nav a:hover .label,
+.dot-nav a.active .label {
+  opacity: 1;
+  transform: translateX(0);
+  color: var(--text-dark);
+}
+
+/* ============================================
+   SECTION BASE
+   ============================================ */
+.section {
+  min-height: 100vh;
+  padding: 100px 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+.section-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Scroll animations */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.fade-in.delay-1 { transition-delay: 0.1s; }
+.fade-in.delay-2 { transition-delay: 0.2s; }
+.fade-in.delay-3 { transition-delay: 0.3s; }
+.fade-in.delay-4 { transition-delay: 0.4s; }
+.fade-in.delay-5 { transition-delay: 0.5s; }
+
+/* ============================================
+   SECTION 0: COVER
+   ============================================ */
+#cover {
+  background: var(--navy);
+  color: var(--text-light);
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+#cover::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 30% 50%, rgba(63,105,254,0.12) 0%, transparent 50%),
+              radial-gradient(circle at 70% 50%, rgba(233,69,96,0.08) 0%, transparent 50%);
+  animation: coverGlow 8s ease-in-out infinite alternate;
+}
+@keyframes coverGlow {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(2%, -1%) rotate(3deg); }
+}
+.cover-content {
+  position: relative;
+  z-index: 1;
+}
+.cover-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--blue-light);
+  background: rgba(63,105,254,0.15);
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-bottom: 32px;
+}
+.cover-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 16px;
+  letter-spacing: -0.03em;
+}
+.cover-title .highlight {
+  background: linear-gradient(135deg, var(--blue-light), var(--coral-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.cover-subtitle {
+  font-size: 1.25rem;
+  color: var(--neutral-400);
+  font-weight: 400;
+  margin-bottom: 48px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.cover-meta {
+  font-size: 14px;
+  color: var(--neutral-500);
+}
+.cover-meta span { margin: 0 12px; }
+.scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--neutral-500);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+.scroll-hint .arrow {
+  width: 20px;
+  height: 20px;
+  border-right: 2px solid var(--neutral-500);
+  border-bottom: 2px solid var(--neutral-500);
+  transform: rotate(45deg);
+}
+@keyframes scrollBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ============================================
+   SECTION 1: EXECUTIVE SUMMARY
+   ============================================ */
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 12px;
+}
+.section-title {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+  line-height: 1.2;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04);
+  border: 1px solid var(--neutral-200);
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+}
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 16px 40px rgba(0,0,0,0.06);
+}
+.stat-number {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 8px;
+  letter-spacing: -0.03em;
+}
+.stat-number.green { color: var(--green); }
+.stat-number.coral { color: var(--coral); }
+.stat-number.blue { color: var(--blue); }
+.stat-suffix {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.stat-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+.stat-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.thesis {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: var(--neutral-700);
+  max-width: 800px;
+  padding: 24px 0;
+  border-top: 1px solid var(--neutral-200);
+}
+.thesis strong { color: var(--text-dark); }
+
+/* Strength/Gap Bar */
+.gap-bar {
+  display: flex;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 48px;
+  margin-top: 32px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.gap-bar .strength {
+  background: var(--green);
+  color: white;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+}
+.gap-bar .gap {
+  background: var(--coral);
+  color: white;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+}
+
+/* ============================================
+   SECTION 2: FUNNEL AUDIT
+   ============================================ */
+#funnel-audit {
+  background: var(--navy);
+  color: var(--text-light);
+}
+.funnel-container {
+  display: flex;
+  gap: 48px;
+  align-items: flex-start;
+}
+.funnel-visual {
+  flex: 1;
+  min-width: 0;
+}
+.funnel-stage {
+  position: relative;
+  margin-bottom: 4px;
+  transition: all 0.3s var(--ease-out);
+}
+.funnel-bar {
+  height: 52px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  position: relative;
+  cursor: default;
+  transition: all 0.3s var(--ease-out);
+}
+.funnel-bar:hover { filter: brightness(1.1); }
+.funnel-stage:nth-child(1) .funnel-bar { background: var(--blue); width: 100%; }
+.funnel-stage:nth-child(2) .funnel-bar { background: #3559d4; width: 85%; }
+.funnel-stage:nth-child(3) .funnel-bar { background: #2b4aab; width: 65%; }
+.funnel-stage:nth-child(4) .funnel-bar { background: #224083; width: 50%; }
+.funnel-stage:nth-child(5) .funnel-bar { background: #1a365d; width: 38%; }
+.funnel-stage:nth-child(6) .funnel-bar { background: #152d4a; width: 28%; }
+.funnel-stage:nth-child(7) .funnel-bar { background: #102438; width: 20%; }
+
+/* Annotation dots */
+.annotation-dot {
+  position: absolute;
+  right: -40px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--coral);
+  border: 2px solid var(--coral-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  animation: pulse 2s ease-in-out infinite;
+  z-index: 10;
+}
+.annotation-dot:hover {
+  transform: translateY(-50%) scale(1.2);
+  animation: none;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(233, 69, 96, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(233, 69, 96, 0); }
+}
+
+/* Annotation card */
+.annotation-card {
+  position: absolute;
+  right: -380px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 320px;
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s var(--ease-out);
+  z-index: 20;
+}
+.annotation-card.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.annotation-card h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--coral-light);
+  margin-bottom: 8px;
+}
+.annotation-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--neutral-300);
+  margin-bottom: 12px;
+}
+.annotation-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue-light);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.annotation-link:hover { color: white; }
+
+/* Ghost population */
+.ghost-population {
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px dashed rgba(255,255,255,0.2);
+  border-radius: 12px;
+  text-align: center;
+}
+.ghost-population .ghost-label {
+  font-size: 13px;
+  color: var(--neutral-400);
+  font-style: italic;
+}
+.ghost-population .ghost-stat {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--coral-light);
+  margin-top: 8px;
+}
+
+/* ============================================
+   INITIATIVE SECTIONS (3-6)
+   ============================================ */
+.initiative-header {
+  margin-bottom: 40px;
+}
+.initiative-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+.initiative-number.coral { background: rgba(233,69,96,0.1); color: var(--coral); }
+.initiative-number.blue { background: rgba(63,105,254,0.1); color: var(--blue); }
+.initiative-number.green { background: rgba(14,173,105,0.1); color: var(--green); }
+.initiative-number.amber { background: rgba(245,158,11,0.1); color: var(--amber); }
+
+.problem-box {
+  background: rgba(233,69,96,0.06);
+  border-left: 3px solid var(--coral);
+  border-radius: 0 12px 12px 0;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+}
+.problem-box h4 {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--coral);
+  margin-bottom: 8px;
+}
+.problem-box p {
+  font-size: 15px;
+  color: var(--neutral-700);
+  line-height: 1.7;
+}
+
+/* Recommendation Cards */
+.rec-grid {
+  display: grid;
+  gap: 24px;
+}
+.rec-card {
+  background: white;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03);
+  border: 1px solid var(--neutral-200);
+}
+.rec-card h4 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rec-card h4 .rec-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.rec-card p, .rec-card li {
+  font-size: 14px;
+  color: var(--neutral-600);
+  line-height: 1.7;
+}
+.rec-card ul {
+  list-style: none;
+  margin-top: 12px;
+}
+.rec-card li {
+  padding: 6px 0;
+  padding-left: 20px;
+  position: relative;
+}
+.rec-card li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  opacity: 0.4;
+}
+
+/* Wireframe mockup styles */
+.wireframe {
+  background: var(--neutral-100);
+  border: 2px dashed var(--neutral-300);
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 16px;
+}
+.wireframe-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--neutral-400);
+  margin-bottom: 16px;
+  text-align: center;
+}
+.wf-header {
+  background: var(--navy);
+  color: white;
+  padding: 16px 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.wf-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.wf-col {
+  flex: 1;
+}
+.wf-block {
+  background: white;
+  border: 1px solid var(--neutral-200);
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 13px;
+  color: var(--neutral-600);
+}
+.wf-block.highlight {
+  border-color: var(--blue);
+  background: rgba(63,105,254,0.04);
+}
+.wf-input {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.wf-input .field {
+  flex: 1;
+  height: 36px;
+  border: 1px solid var(--neutral-300);
+  border-radius: 6px;
+  background: white;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--neutral-400);
+}
+.wf-input .btn {
+  height: 36px;
+  padding: 0 16px;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: default;
+}
+.wf-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.wf-card-mini {
+  background: white;
+  border: 1px solid var(--neutral-200);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.wf-card-mini .wf-thumb {
+  width: 100%;
+  height: 40px;
+  background: var(--neutral-200);
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+.wf-card-mini .wf-text {
+  height: 8px;
+  background: var(--neutral-200);
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+/* Email timeline */
+.email-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 16px;
+  position: relative;
+}
+.email-timeline::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 20px;
+  bottom: 20px;
+  width: 2px;
+  background: var(--neutral-200);
+}
+.email-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px 0;
+  position: relative;
+}
+.email-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  z-index: 1;
+}
+.email-content {
+  flex: 1;
+}
+.email-content .day {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--blue);
+  margin-bottom: 2px;
+}
+.email-content .subject {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 2px;
+}
+.email-content .desc {
+  font-size: 13px;
+  color: var(--neutral-500);
+}
+
+/* ============================================
+   TABS
+   ============================================ */
+.tabs {
+  margin-top: 8px;
+}
+.tab-buttons {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  background: var(--neutral-100);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--neutral-200);
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--neutral-500);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s var(--ease-out);
+}
+.tab-btn.active {
+  background: white;
+  color: var(--text-dark);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.tab-btn:hover:not(.active) { color: var(--text-dark); }
+.tab-panel {
+  display: none;
+}
+.tab-panel.active {
+  display: block;
+}
+
+/* ============================================
+   SECTION 7: EXPERIMENTS
+   ============================================ */
+.ice-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  border: 1px solid var(--neutral-200);
+}
+.ice-table th {
+  background: var(--navy);
+  color: white;
+  padding: 14px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+.ice-table th:hover { background: var(--navy-light); }
+.ice-table th .sort-arrow {
+  margin-left: 4px;
+  font-size: 10px;
+  opacity: 0.5;
+}
+.ice-table th.sorted .sort-arrow { opacity: 1; }
+.ice-table td {
+  padding: 14px 16px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--neutral-100);
+}
+.ice-table tr:last-child td { border-bottom: none; }
+.ice-table tr:hover td { background: var(--neutral-50); }
+.ice-score {
+  font-weight: 700;
+  font-family: var(--mono);
+  font-size: 15px;
+}
+.ice-score.high { color: var(--green); }
+.ice-score.mid { color: var(--amber); }
+.ice-score.low { color: var(--coral); }
+
+/* Gantt Chart */
+.gantt {
+  margin-top: 48px;
+}
+.gantt-header {
+  display: grid;
+  grid-template-columns: 200px repeat(12, 1fr);
+  gap: 0;
+  margin-bottom: 8px;
+}
+.gantt-header span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--neutral-400);
+  text-align: center;
+  padding: 8px 4px;
+}
+.gantt-header span:first-child { text-align: left; }
+.gantt-row {
+  display: grid;
+  grid-template-columns: 200px repeat(12, 1fr);
+  gap: 0;
+  align-items: center;
+  margin-bottom: 6px;
+  position: relative;
+}
+.gantt-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dark);
+  padding-right: 16px;
+}
+.gantt-bar-container {
+  position: relative;
+  height: 28px;
+}
+.gantt-bar {
+  position: absolute;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+  cursor: default;
+  transition: filter 0.2s;
+}
+.gantt-bar:hover { filter: brightness(1.15); }
+.gantt-cell {
+  height: 28px;
+  border-left: 1px solid var(--neutral-100);
+}
+
+/* ============================================
+   SECTION 8: CLOSING
+   ============================================ */
+#closing {
+  background: var(--navy);
+  color: var(--text-light);
+  text-align: center;
+}
+.closing-text {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--neutral-300);
+  max-width: 640px;
+  margin: 0 auto 40px;
+}
+.closing-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.closing-contact {
+  font-size: 14px;
+  color: var(--neutral-400);
+}
+
+/* ============================================
+   DIRECT MAIL MOCKUP
+   ============================================ */
+.mail-kit {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+.mail-piece {
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.mail-piece.letter { background: white; border: 1px solid var(--neutral-200); color: var(--neutral-600); }
+.mail-piece.checklist { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; }
+.mail-piece.magnet { background: rgba(63,105,254,0.1); border: 1px solid rgba(63,105,254,0.2); color: var(--blue); }
+.mail-piece.folder { background: var(--navy); color: var(--neutral-300); grid-column: span 2; }
+.mail-icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+/* ============================================
+   POST-REFERRAL WIREFRAME
+   ============================================ */
+.progress-tracker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 20px;
+}
+.progress-step {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.progress-dot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.progress-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+.progress-dot.done { background: var(--green); color: white; }
+.progress-dot.current { background: var(--blue); color: white; }
+.progress-dot.upcoming { background: var(--neutral-200); color: var(--neutral-400); }
+.progress-step-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--neutral-500);
+  text-align: center;
+  max-width: 70px;
+}
+.progress-line {
+  width: 40px;
+  height: 2px;
+  background: var(--neutral-200);
+  margin-bottom: 20px;
+}
+.progress-line.done { background: var(--green); }
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 1200px) {
+  .annotation-card {
+    right: -320px;
+    width: 280px;
+  }
+}
+@media (max-width: 1024px) {
+  .section { padding: 80px 40px; }
+  .dot-nav { display: none; }
+  .funnel-container { flex-direction: column; }
+  .annotation-dot { display: none; }
+  .stat-grid { grid-template-columns: 1fr; }
+  .gantt-header, .gantt-row {
+    grid-template-columns: 140px repeat(12, 1fr);
+  }
+  .tab-buttons { flex-wrap: wrap; }
+  .wf-cards { grid-template-columns: 1fr 1fr; }
+  .mail-kit { grid-template-columns: 1fr; }
+  .mail-piece.folder { grid-column: span 1; }
+}
+@media (max-width: 768px) {
+  .section { padding: 60px 24px; }
+  .cover-title { font-size: 2rem; }
+  .wf-row { flex-direction: column; }
+  .wf-cards { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Dot Navigation -->
+<nav class="dot-nav" id="dotNav">
+  <a href="#cover"><span class="dot"></span><span class="label">Cover</span></a>
+  <a href="#summary"><span class="dot"></span><span class="label">Summary</span></a>
+  <a href="#funnel-audit"><span class="dot"></span><span class="label">Funnel</span></a>
+  <a href="#initiative-1"><span class="dot"></span><span class="label">DQ Leads</span></a>
+  <a href="#initiative-2"><span class="dot"></span><span class="label">Nurture</span></a>
+  <a href="#initiative-3"><span class="dot"></span><span class="label">Post-Referral</span></a>
+  <a href="#initiative-4"><span class="dot"></span><span class="label">PR</span></a>
+  <a href="#experiments"><span class="dot"></span><span class="label">Experiments</span></a>
+  <a href="#closing"><span class="dot"></span><span class="label">Close</span></a>
+</nav>
+
+<!-- ==========================================
+     SECTION 0: COVER
+     ========================================== -->
+<section class="section" id="cover">
+  <div class="cover-content">
+    <div class="cover-tag fade-in">Funnel Audit &amp; Growth Roadmap</div>
+    <h1 class="cover-title fade-in delay-1">The Atticus<br><span class="highlight">Lifecycle Opportunity</span></h1>
+    <p class="cover-subtitle fade-in delay-2">A strategic analysis of untapped growth across the Atticus funnel &mdash; with actionable experiments to capture, nurture, and convert the leads you&rsquo;re already attracting.</p>
+    <p class="cover-meta fade-in delay-3">
+      Prepared by Eliana Uku<span>&bull;</span>April 2026
+    </p>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <div class="arrow"></div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 1: EXECUTIVE SUMMARY
+     ========================================== -->
+<section class="section" id="summary">
+  <div class="section-inner">
+    <div class="section-label fade-in">Executive Summary</div>
+    <h2 class="section-title fade-in delay-1">A world-class top of funnel.<br>An empty middle.</h2>
+
+    <div class="stat-grid">
+      <div class="stat-card fade-in delay-1">
+        <div class="stat-number green"><span class="counter" data-target="150">0</span><span class="stat-suffix">+</span></div>
+        <div class="stat-label">SEO articles driving traffic</div>
+        <div class="stat-desc">Comprehensive content engine covering every stage of the disability journey</div>
+      </div>
+      <div class="stat-card fade-in delay-2">
+        <div class="stat-number coral"><span class="counter" data-target="0">0</span></div>
+        <div class="stat-label">Email capture touchpoints</div>
+        <div class="stat-desc">No newsletter, no lead magnets, no gated content anywhere on the site</div>
+      </div>
+      <div class="stat-card fade-in delay-3">
+        <div class="stat-number blue"><span class="counter" data-target="4">0</span></div>
+        <div class="stat-label">Lifecycle stages with zero nurture</div>
+        <div class="stat-desc">Disqualified, early-stage, post-referral, and lapsed leads all go dark</div>
+      </div>
+    </div>
+
+    <p class="thesis fade-in delay-4">
+      Atticus has built one of the strongest acquisition engines in legal services &mdash; <strong>16,000+ TrustPilot reviews, an 80% win rate, and organic content that covers every corner of the disability landscape.</strong> But today, every visitor faces a binary choice: take the qualification quiz, or leave. There&rsquo;s no mechanism to capture, segment, or nurture the vast majority of visitors who aren&rsquo;t ready to convert. <strong>The gap between awareness and conversion is where lifecycle marketing lives &mdash; and it&rsquo;s currently empty.</strong> Industry benchmarks suggest content sites capture 2&ndash;5% of visitors via email. Atticus captures 0%. That&rsquo;s not a problem &mdash; it&rsquo;s an enormous opportunity.
+    </p>
+
+    <div class="gap-bar fade-in delay-5">
+      <div class="strength">Acquisition &amp; Trust &mdash; Strong</div>
+      <div class="gap">Engagement &amp; Lifecycle &mdash; Open Field</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 2: FUNNEL AUDIT
+     ========================================== -->
+<section class="section" id="funnel-audit">
+  <div class="section-inner">
+    <div class="section-label fade-in" style="color: var(--blue-light);">The Current Funnel</div>
+    <h2 class="section-title fade-in delay-1">Where leads fall through the cracks</h2>
+
+    <div class="funnel-container fade-in delay-2">
+      <div class="funnel-visual">
+        <!-- Stage 1 -->
+        <div class="funnel-stage">
+          <div class="funnel-bar">SEO / Content Discovery</div>
+          <div class="annotation-dot" data-annotation="1">!</div>
+          <div class="annotation-card" id="annotation-1">
+            <h4>The Leaky Top</h4>
+            <p>150+ articles drive massive organic traffic, but visitors who read and leave have no way to stay connected. No email capture means every bounced session is a lost lead forever.</p>
+            <span class="annotation-link" onclick="smoothScroll('#initiative-2')">See recommendation &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Stage 2 -->
+        <div class="funnel-stage">
+          <div class="funnel-bar">Homepage / Landing Page</div>
+        </div>
+
+        <!-- Stage 3 -->
+        <div class="funnel-stage">
+          <div class="funnel-bar">Qualification Quiz</div>
+          <div class="annotation-dot" data-annotation="2">!</div>
+          <div class="annotation-card" id="annotation-2">
+            <h4>The Binary Trap</h4>
+            <p>The quiz is the only conversion path. Visitors who aren&rsquo;t ready face a choice: commit to a quiz or leave. No &ldquo;not ready yet?&rdquo; alternative exists &mdash; no exit-intent, no softer ask.</p>
+            <span class="annotation-link" onclick="smoothScroll('#initiative-2')">See recommendation &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Stage 4 -->
+        <div class="funnel-stage">
+          <div class="funnel-bar">Qualified &rarr; Advocate Call</div>
+          <div class="annotation-dot" data-annotation="3">!</div>
+          <div class="annotation-card" id="annotation-3">
+            <h4>The Dead End</h4>
+            <p>Disqualified leads (working too much, insufficient medical documentation) see a generic rejection with no next steps, no email capture, no re-engagement path. 15&ndash;25% of these leads will re-qualify within 6 months.</p>
+            <span class="annotation-link" onclick="smoothScroll('#initiative-1')">See recommendation &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Stage 5 -->
+        <div class="funnel-stage">
+          <div class="funnel-bar">Referral to Lawyer</div>
+          <div class="annotation-dot" data-annotation="4">!</div>
+          <div class="annotation-card" id="annotation-4">
+            <h4>The Handoff Gap</h4>
+            <p>After referral, clients leave the Atticus brand and enter an unfamiliar law firm. Confusion, lack of expectations, and no continued touchpoints lead to significant drop-off before attorney contact is made.</p>
+            <span class="annotation-link" onclick="smoothScroll('#initiative-3')">See recommendation &rarr;</span>
+          </div>
+        </div>
+
+        <!-- Stage 6 -->
+        <div class="funnel-stage">
+          <div class="funnel-bar">Retained Client</div>
+        </div>
+
+        <!-- Stage 7 -->
+        <div class="funnel-stage">
+          <div class="funnel-bar">Resolution</div>
+        </div>
+
+        <!-- Ghost population -->
+        <div class="ghost-population">
+          <div class="ghost-label">Early-stage researchers, disqualified leads, and post-referral drop-offs</div>
+          <div class="ghost-stat">The invisible majority &mdash; currently unaddressed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 3: INITIATIVE 1 — DQ LEAD LIFECYCLE
+     ========================================== -->
+<section class="section" id="initiative-1">
+  <div class="section-inner">
+    <div class="initiative-header fade-in">
+      <div class="initiative-number coral">1</div>
+      <div class="section-label">Initiative One</div>
+      <h2 class="section-title">Disqualified doesn&rsquo;t mean done</h2>
+    </div>
+
+    <div class="problem-box fade-in delay-1">
+      <h4>The Problem</h4>
+      <p>When someone takes the qualification quiz and doesn&rsquo;t qualify &mdash; because they&rsquo;re working too many hours, or their medical documentation is thin &mdash; they hit a dead end. No next steps, no resources, no way to re-engage. Yet industry data shows <strong>15&ndash;25% of initially disqualified leads re-qualify within 6 months</strong> as circumstances change. These are high-intent people who already took the quiz. They shouldn&rsquo;t be abandoned.</p>
+    </div>
+
+    <div class="rec-grid">
+      <!-- Rec 1: Soft-landing page -->
+      <div class="rec-card fade-in delay-2">
+        <h4>
+          <span class="rec-icon" style="background:rgba(233,69,96,0.1);color:var(--coral);">A</span>
+          Soft-Landing Disqualification Page
+        </h4>
+        <p>Replace the generic &ldquo;you may not qualify&rdquo; dead-end with a personalized page based on the disqualification reason. Each variant provides tailored resources and an email capture to maintain the relationship.</p>
+
+        <div class="wireframe">
+          <div class="wireframe-label">Wireframe &mdash; Soft Landing Page (Working Too Much Variant)</div>
+          <div class="wf-header">You may not qualify right now &mdash; but here&rsquo;s your path forward</div>
+          <div class="wf-row">
+            <div class="wf-col">
+              <div class="wf-block">
+                <strong>Your situation:</strong> You indicated you&rsquo;re currently working more than the SGA limit. Many people in your position qualify once their hours change. Here&rsquo;s what to watch for&hellip;
+              </div>
+            </div>
+            <div class="wf-col">
+              <div class="wf-block highlight">
+                <strong>Stay connected</strong><br>
+                We&rsquo;ll send you a free guide on the right time to apply &mdash; plus updates when rules change.
+                <div class="wf-input">
+                  <div class="field">your@email.com</div>
+                  <div class="btn">Send My Guide</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12px;font-weight:600;color:var(--neutral-500);margin-bottom:8px;">Recommended reading for you:</div>
+          <div class="wf-cards">
+            <div class="wf-card-mini">
+              <div class="wf-thumb"></div>
+              <div class="wf-text" style="width:80%;margin:0 auto 4px;"></div>
+              <div class="wf-text" style="width:60%;margin:0 auto;"></div>
+            </div>
+            <div class="wf-card-mini">
+              <div class="wf-thumb"></div>
+              <div class="wf-text" style="width:80%;margin:0 auto 4px;"></div>
+              <div class="wf-text" style="width:60%;margin:0 auto;"></div>
+            </div>
+            <div class="wf-card-mini">
+              <div class="wf-thumb"></div>
+              <div class="wf-text" style="width:80%;margin:0 auto 4px;"></div>
+              <div class="wf-text" style="width:60%;margin:0 auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rec 2: Email nurture sequence -->
+      <div class="rec-card fade-in delay-3">
+        <h4>
+          <span class="rec-icon" style="background:rgba(63,105,254,0.1);color:var(--blue);">B</span>
+          5-Email Re-Engagement Sequence
+        </h4>
+        <p>A drip sequence personalized to the disqualification reason, designed to keep the relationship warm and re-engage when circumstances change.</p>
+
+        <div class="email-timeline">
+          <div class="email-step">
+            <div class="email-dot">1</div>
+            <div class="email-content">
+              <div class="day">Day 0</div>
+              <div class="subject">&ldquo;Here&rsquo;s what to do next&rdquo;</div>
+              <div class="desc">Personalized action items based on their specific DQ reason. Empathetic, helpful tone.</div>
+            </div>
+          </div>
+          <div class="email-step">
+            <div class="email-dot">2</div>
+            <div class="email-content">
+              <div class="day">Day 3</div>
+              <div class="subject">Educational content relevant to their gap</div>
+              <div class="desc">Article link + key takeaway. E.g., &ldquo;How to document reduced work capacity&rdquo; for working-too-much DQ.</div>
+            </div>
+          </div>
+          <div class="email-step">
+            <div class="email-dot">3</div>
+            <div class="email-content">
+              <div class="day">Day 7</div>
+              <div class="subject">Client story: &ldquo;I didn&rsquo;t think I&rsquo;d qualify either&rdquo;</div>
+              <div class="desc">Social proof from someone in a similar situation who later qualified and won benefits.</div>
+            </div>
+          </div>
+          <div class="email-step">
+            <div class="email-dot">4</div>
+            <div class="email-content">
+              <div class="day">Day 21</div>
+              <div class="subject">&ldquo;Has anything changed?&rdquo;</div>
+              <div class="desc">Soft re-engagement check. Links to re-take the quiz with a streamlined flow.</div>
+            </div>
+          </div>
+          <div class="email-step">
+            <div class="email-dot">5</div>
+            <div class="email-content">
+              <div class="day">Day 45</div>
+              <div class="subject">Re-qualification prompt</div>
+              <div class="desc">Direct quiz link with personalized CTA. &ldquo;Your situation may have changed &mdash; let&rsquo;s check.&rdquo;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rec 3: SMS opt-in -->
+      <div class="rec-card fade-in delay-4">
+        <h4>
+          <span class="rec-icon" style="background:rgba(14,173,105,0.1);color:var(--green);">C</span>
+          SMS Re-Engagement Channel
+        </h4>
+        <p>Given Atticus&rsquo;s older core demographic, SMS is a high-engagement channel. At the disqualification point, offer: <strong>&ldquo;Text READY to [number] when your situation changes and we&rsquo;ll fast-track your re-assessment.&rdquo;</strong> Low-friction, high recall &mdash; and the lead self-selects back into the funnel when timing is right.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 4: INITIATIVE 2 — EARLY-STAGE NURTURE
+     ========================================== -->
+<section class="section" id="initiative-2" style="min-height: auto; padding-top: 80px; padding-bottom: 80px;">
+  <div class="section-inner">
+    <div class="initiative-header fade-in">
+      <div class="initiative-number blue">2</div>
+      <div class="section-label">Initiative Two</div>
+      <h2 class="section-title">Capture the researchers before they vanish</h2>
+    </div>
+
+    <div class="problem-box fade-in delay-1">
+      <h4>The Problem</h4>
+      <p>Atticus&rsquo;s 150+ articles attract visitors in early research mode &mdash; recently diagnosed, just starting to consider disability, or helping a family member. The only conversion path is &ldquo;take the quiz,&rdquo; but these visitors aren&rsquo;t ready. There&rsquo;s <strong>zero mechanism to capture them for later conversion</strong>. Industry benchmarks show content sites capture 2&ndash;5% of visitors via email. Atticus captures 0%. At even a conservative 2% capture rate, that&rsquo;s thousands of leads per month entering a nurture funnel instead of disappearing.</p>
+    </div>
+
+    <div class="tabs">
+      <div class="tab-buttons fade-in delay-2">
+        <button class="tab-btn active" data-tab="tab-capture">Email Capture Placements</button>
+        <button class="tab-btn" data-tab="tab-nurture">Segmented Nurture Tracks</button>
+        <button class="tab-btn" data-tab="tab-proof">Inline Social Proof</button>
+      </div>
+
+      <!-- Tab A: Email Capture -->
+      <div class="tab-panel active" id="tab-capture">
+        <div class="rec-grid" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div class="rec-card">
+            <h4>Inline Article Capture</h4>
+            <p>After the 3rd paragraph of every article, insert a contextual email capture matched to the article topic.</p>
+            <div class="wireframe" style="margin-top:16px;">
+              <div class="wireframe-label">Wireframe &mdash; Inline Capture</div>
+              <div style="background:rgba(63,105,254,0.06); border-radius:10px; padding:20px; text-align:center;">
+                <div style="font-size:20px;margin-bottom:8px;">&#9993;</div>
+                <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Get the complete anxiety &amp; disability guide</div>
+                <div style="font-size:12px;color:var(--neutral-500);margin-bottom:12px;">Free. No spam. Unsubscribe anytime.</div>
+                <div class="wf-input" style="justify-content:center;">
+                  <div class="field" style="max-width:220px;">your@email.com</div>
+                  <div class="btn">Send Me the Guide</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rec-card">
+            <h4>Exit-Intent Modal</h4>
+            <p>When cursor moves to leave the page: &ldquo;Not ready to see if you qualify? Get free resources instead.&rdquo;</p>
+            <div class="wireframe" style="margin-top:16px;">
+              <div class="wireframe-label">Wireframe &mdash; Exit Intent</div>
+              <div style="background:rgba(0,0,0,0.04); border-radius:10px; padding:24px; text-align:center; border:2px solid var(--neutral-200);">
+                <div style="font-size:22px;font-weight:800;margin-bottom:4px;">Not ready yet? That&rsquo;s okay.</div>
+                <div style="font-size:14px;color:var(--neutral-500);margin-bottom:16px;">Get free disability resources delivered to your inbox</div>
+                <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap;">
+                  <div style="padding:8px 14px;border:1px solid var(--neutral-300);border-radius:6px;font-size:12px;color:var(--neutral-500);">I&rsquo;m considering applying</div>
+                  <div style="padding:8px 14px;border:1px solid var(--neutral-300);border-radius:6px;font-size:12px;color:var(--neutral-500);">I already applied</div>
+                  <div style="padding:8px 14px;border:1px solid var(--neutral-300);border-radius:6px;font-size:12px;color:var(--neutral-500);">Helping someone else</div>
+                </div>
+                <div class="wf-input" style="justify-content:center;">
+                  <div class="field" style="max-width:220px;">your@email.com</div>
+                  <div class="btn">Send Resources</div>
+                </div>
+                <div style="font-size:11px;color:var(--neutral-400);margin-top:8px;cursor:pointer;">No thanks, I&rsquo;m good</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rec-card">
+            <h4>Mobile Sticky Bar</h4>
+            <p>A persistent bottom bar on mobile that offers a softer conversion: &ldquo;Get a free disability benefits checklist.&rdquo;</p>
+          </div>
+
+          <div class="rec-card">
+            <h4>Content Upgrade Lead Magnets</h4>
+            <p>For the top 10 highest-traffic articles, create gated PDF resources:</p>
+            <ul>
+              <li><strong>SSDI vs SSI Decision Tree</strong> &mdash; which program fits your situation</li>
+              <li><strong>State-by-State Disability Guide</strong> &mdash; personalized to visitor&rsquo;s state</li>
+              <li><strong>Medical Documentation Checklist</strong> &mdash; by condition type</li>
+              <li><strong>Disability Application Timeline</strong> &mdash; what to expect week by week</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab B: Nurture Tracks -->
+      <div class="tab-panel" id="tab-nurture">
+        <div class="rec-grid" style="grid-template-columns: repeat(3, 1fr); gap: 20px;">
+          <div class="rec-card" style="border-top: 3px solid var(--coral);">
+            <h4>Track 1: Just Diagnosed</h4>
+            <p style="margin-bottom:16px;">For people early in their disability journey. Educational, empathetic, zero pressure.</p>
+            <div class="email-timeline" style="margin-top:0;">
+              <div class="email-step"><div class="email-dot" style="background:var(--coral);width:28px;height:28px;font-size:10px;">1</div><div class="email-content"><div class="subject">Welcome + &ldquo;You&rsquo;re not alone&rdquo;</div></div></div>
+              <div class="email-step"><div class="email-dot" style="background:var(--coral);width:28px;height:28px;font-size:10px;">2</div><div class="email-content"><div class="subject">Understanding your options</div></div></div>
+              <div class="email-step"><div class="email-dot" style="background:var(--coral);width:28px;height:28px;font-size:10px;">3</div><div class="email-content"><div class="subject">SSDI vs SSI explained simply</div></div></div>
+              <div class="email-step"><div class="email-dot" style="background:var(--coral);width:28px;height:28px;font-size:10px;">4</div><div class="email-content"><div class="subject">Client story: early diagnosis to benefits</div></div></div>
+              <div class="email-step"><div class="email-dot" style="background:var(--coral);width:28px;height:28px;font-size:10px;">5</div><div class="email-content"><div class="subject">When to talk to a lawyer (soft CTA)</div></div></div>
+              <div class="email-step"><div class="email-dot" style="background:var(--coral);width:28px;height:28px;font-size:10px;">6</div><div class="email-content"><div class="subject">Ready? Take the 2-min quiz</div></div></div>
+            </div>
+          </div>
+
+          <div class="rec-card" style="border-top: 3px solid var(--blue);">
+            <h4>Track 2: Considering Applying</h4>
+            <p style="margin-bottom:16px;">For people actively weighing whether to apply. Action-oriented, documentation prep.</p>
+            <div class="email-timeline" style="margin-top:0;">
+              <div class="email-step"><div class="email-dot" style="width:28px;height:28px;font-size:10px;">1</div><div class="email-content"><div class="subject">Your application roadmap</div></div></div>
+              <div class="email-step"><div class="email-dot" style="width:28px;height:28px;font-size:10px;">2</div><div class="email-content"><div class="subject">Documents you need (checklist)</div></div></div>
+              <div class="email-step"><div class="email-dot" style="width:28px;height:28px;font-size:10px;">3</div><div class="email-content"><div class="subject">5 signs you&rsquo;ll be approved</div></div></div>
+              <div class="email-step"><div class="email-dot" style="width:28px;height:28px;font-size:10px;">4</div><div class="email-content"><div class="subject">How a lawyer increases your odds 3x</div></div></div>
+              <div class="email-step"><div class="email-dot" style="width:28px;height:28px;font-size:10px;">5</div><div class="email-content"><div class="subject">Client story: applied and won</div></div></div>
+              <div class="email-step"><div class="email-dot" style="width:28px;height:28px;font-size:10px;">6</div><div class="email-content"><div class="subject">See if you qualify (strong CTA)</div></div></div>
+            </div>
+          </div>
+
+          <div class="rec-card" style="border-top: 3px solid var(--green);">
+            <h4>Track 3: Helping Someone</h4>
+            <p style="margin-bottom:16px;">For caregivers and family members. Third-party resources and guidance.</p>
+            <div class="email-timeline" style="margin-top:0;">
+              <div class="email-step"><div class="email-dot" style="background:var(--green);width:28px;height:28px;font-size:10px;">1</div><div class="email-content"><div class="subject">How to help someone apply</div></div></div>
+              <div class="email-step"><div class="email-dot" style="background:var(--green);width:28px;height:28px;font-size:10px;">2</div><div class="email-content"><div class="subject">Caregiver&rsquo;s guide to the process</div></div></div>
+              <div class="email-step"><div class="email-dot" style="background:var(--green);width:28px;height:28px;font-size:10px;">3</div><div class="email-content"><div class="subject">Documents to help them gather</div></div></div>
+              <div class="email-step"><div class="email-dot" style="background:var(--green);width:28px;height:28px;font-size:10px;">4</div><div class="email-content"><div class="subject">When professional help makes sense</div></div></div>
+              <div class="email-step"><div class="email-dot" style="background:var(--green);width:28px;height:28px;font-size:10px;">5</div><div class="email-content"><div class="subject">Share this quiz with them</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab C: Inline Social Proof -->
+      <div class="tab-panel" id="tab-proof">
+        <div class="rec-card">
+          <h4>Embed Social Proof Within Article Content</h4>
+          <p>Currently, testimonials only appear in the homepage footer and a dedicated reviews section. Inserting contextual social proof <em>inline within articles</em> dramatically increases trust at the moment of highest consideration. Example:</p>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px;">
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--coral);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Before (Current)</div>
+              <div style="background:var(--neutral-100);border-radius:8px;padding:16px;font-size:13px;color:var(--neutral-600);line-height:1.7;">
+                <p>Many people with anxiety disorders qualify for disability benefits. The key is demonstrating that your condition prevents you from maintaining substantial gainful activity&hellip;</p>
+                <p style="margin-top:12px;">[Article continues with no social proof, no testimonial, no conversion prompt until the very bottom of the page]</p>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">After (Recommended)</div>
+              <div style="background:var(--neutral-100);border-radius:8px;padding:16px;font-size:13px;color:var(--neutral-600);line-height:1.7;">
+                <p>Many people with anxiety disorders qualify for disability benefits. The key is demonstrating that your condition prevents you from maintaining substantial gainful activity&hellip;</p>
+                <div style="background:white;border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:14px;margin:16px 0;">
+                  <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:4px;">&#9733; Client Story</div>
+                  <div style="font-size:13px;font-style:italic;color:var(--neutral-700);">&ldquo;I was diagnosed with severe anxiety and didn&rsquo;t think I&rsquo;d qualify. Atticus matched me with a lawyer and I now receive $1,840/mo.&rdquo;</div>
+                  <div style="font-size:11px;color:var(--neutral-400);margin-top:4px;">&mdash; Samantha, Atticus client</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 5: INITIATIVE 3 — POST-REFERRAL
+     ========================================== -->
+<section class="section" id="initiative-3" style="min-height: auto; padding-top: 80px; padding-bottom: 80px;">
+  <div class="section-inner">
+    <div class="initiative-header fade-in">
+      <div class="initiative-number green">3</div>
+      <div class="section-label">Initiative Three</div>
+      <h2 class="section-title">Own the handoff &mdash; from referral to resolution</h2>
+    </div>
+
+    <div class="problem-box fade-in delay-1">
+      <h4>The Problem</h4>
+      <p>After Atticus refers a lead to a lawyer, the client enters an unfamiliar relationship with a law firm they&rsquo;ve never heard of. The Atticus brand &mdash; which built the trust that got them this far &mdash; disappears. There&rsquo;s no expectation-setting about what happens next, no continued touchpoints, and no feedback loop. This is where cases stall, clients disengage, and the brand relationship breaks. <strong>Structured onboarding in legal services correlates with 20&ndash;30% higher client retention.</strong></p>
+    </div>
+
+    <div class="rec-grid">
+      <!-- Post-referral email sequence -->
+      <div class="rec-card fade-in delay-2">
+        <h4>
+          <span class="rec-icon" style="background:rgba(14,173,105,0.1);color:var(--green);">A</span>
+          Post-Referral Email Sequence
+        </h4>
+        <p>An automated 4-touch sequence that keeps Atticus present through the most vulnerable part of the journey.</p>
+        <div class="email-timeline">
+          <div class="email-step">
+            <div class="email-dot" style="background:var(--green);">1</div>
+            <div class="email-content">
+              <div class="day">Day 0</div>
+              <div class="subject">&ldquo;You&rsquo;ve been matched!&rdquo;</div>
+              <div class="desc">Expectation-setting: who will contact them, when, and what to prepare. Includes attorney name and photo.</div>
+            </div>
+          </div>
+          <div class="email-step">
+            <div class="email-dot" style="background:var(--green);">2</div>
+            <div class="email-content">
+              <div class="day">Day 7</div>
+              <div class="subject">&ldquo;How&rsquo;s it going with your attorney?&rdquo;</div>
+              <div class="desc">Check-in with FAQ about the legal process, links to help center, and support contact.</div>
+            </div>
+          </div>
+          <div class="email-step">
+            <div class="email-dot" style="background:var(--green);">3</div>
+            <div class="email-content">
+              <div class="day">Day 30</div>
+              <div class="subject">&ldquo;Your case progress check&rdquo;</div>
+              <div class="desc">Typical timeline reminder, encouragement, and offer to escalate if attorney hasn&rsquo;t connected.</div>
+            </div>
+          </div>
+          <div class="email-step">
+            <div class="email-dot" style="background:var(--green);">4</div>
+            <div class="email-content">
+              <div class="day">Day 90</div>
+              <div class="subject">NPS survey + TrustPilot review request</div>
+              <div class="desc">Capture satisfaction data and seed the review engine that drives top-of-funnel trust signals.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post-referral landing page -->
+      <div class="rec-card fade-in delay-3">
+        <h4>
+          <span class="rec-icon" style="background:rgba(63,105,254,0.1);color:var(--blue);">B</span>
+          &ldquo;Your Next Steps&rdquo; Personalized Page
+        </h4>
+        <p>A bookmarkable landing page that keeps the client oriented through the legal process.</p>
+
+        <div class="wireframe">
+          <div class="wireframe-label">Wireframe &mdash; Post-Referral Page</div>
+          <div class="progress-tracker">
+            <div class="progress-step">
+              <div class="progress-dot-wrap">
+                <div class="progress-dot done">&#10003;</div>
+                <div class="progress-step-label">Quiz Complete</div>
+              </div>
+            </div>
+            <div class="progress-line done"></div>
+            <div class="progress-step">
+              <div class="progress-dot-wrap">
+                <div class="progress-dot done">&#10003;</div>
+                <div class="progress-step-label">Matched</div>
+              </div>
+            </div>
+            <div class="progress-line done"></div>
+            <div class="progress-step">
+              <div class="progress-dot-wrap">
+                <div class="progress-dot current">3</div>
+                <div class="progress-step-label">Attorney Contact</div>
+              </div>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step">
+              <div class="progress-dot-wrap">
+                <div class="progress-dot upcoming">4</div>
+                <div class="progress-step-label">Case Filed</div>
+              </div>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step">
+              <div class="progress-dot-wrap">
+                <div class="progress-dot upcoming">5</div>
+                <div class="progress-step-label">Resolution</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wf-row">
+            <div class="wf-col">
+              <div class="wf-block">
+                <strong>Your Attorney</strong><br>
+                <div style="display:flex;gap:10px;align-items:center;margin-top:8px;">
+                  <div style="width:36px;height:36px;background:var(--neutral-200);border-radius:50%;flex-shrink:0;"></div>
+                  <div>
+                    <div style="font-weight:600;">Jane Smith, Esq.</div>
+                    <div style="font-size:11px;color:var(--neutral-400);">Smith & Associates &bull; (555) 123-4567</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="wf-col">
+              <div class="wf-block">
+                <strong>Documents to Prepare</strong>
+                <div style="margin-top:8px;font-size:12px;">
+                  <div style="padding:3px 0;">&#9744; Medical records from past 12 months</div>
+                  <div style="padding:3px 0;">&#9744; Employment history (last 15 years)</div>
+                  <div style="padding:3px 0;">&#9744; Prescription medication list</div>
+                  <div style="padding:3px 0;">&#9744; Doctor&rsquo;s contact information</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-block" style="text-align:center;">
+            <strong>Questions?</strong> &mdash; Call Atticus at (800) 674-8141 or text us anytime
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct mail -->
+      <div class="rec-card fade-in delay-4">
+        <h4>
+          <span class="rec-icon" style="background:rgba(245,158,11,0.1);color:var(--amber);">C</span>
+          Direct Mail Welcome Kit (Test)
+        </h4>
+        <p>For high-value SSDI referrals, test a physical welcome kit mailed 3&ndash;5 days after referral. Atticus&rsquo;s core audience skews older &mdash; physical mail commands attention and builds trust in a way digital can&rsquo;t match for this demographic.</p>
+
+        <div class="wireframe">
+          <div class="wireframe-label">Concept &mdash; Welcome Kit Components</div>
+          <div class="mail-kit">
+            <div class="mail-piece letter">
+              <div class="mail-icon">&#9993;</div>
+              <strong>Personalized Welcome Letter</strong>
+              <div style="font-size:11px;color:var(--neutral-400);">From Atticus, reinforcing the brand relationship</div>
+            </div>
+            <div class="mail-piece checklist">
+              <div class="mail-icon">&#9745;</div>
+              <strong>Document Prep Checklist</strong>
+              <div style="font-size:11px;color:#b45309;">Printed, fridge-worthy reference card</div>
+            </div>
+            <div class="mail-piece magnet">
+              <div class="mail-icon">&#9742;</div>
+              <strong>Attorney Contact Card</strong>
+              <div style="font-size:11px;color:var(--blue);">Magnetic &mdash; sticks to the fridge</div>
+            </div>
+            <div class="mail-piece folder">
+              <div class="mail-icon">&#128193;</div>
+              <strong>Branded Atticus Folder</strong>
+              <div style="font-size:11px;">Keeps everything organized &mdash; stays on their desk throughout the case</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding:16px;background:var(--neutral-100);border-radius:8px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Proposed Test Design</div>
+          <div style="font-size:13px;color:var(--neutral-600);line-height:1.7;">
+            <strong>Sample:</strong> 500 SSDI referrals, 50/50 split (kit vs. no kit)<br>
+            <strong>Primary metric:</strong> Attorney contact rate at 14 days<br>
+            <strong>Secondary metrics:</strong> Retention at 30/60/90 days, TrustPilot review rate<br>
+            <strong>Duration:</strong> 8 weeks to fill sample, 12 weeks to measure<br>
+            <strong>Estimated cost:</strong> ~$5&ndash;8 per kit (250 kits = $1,250&ndash;$2,000)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 6: INITIATIVE 4 — PR & DATA
+     ========================================== -->
+<section class="section" id="initiative-4" style="min-height: auto; padding-top: 80px; padding-bottom: 80px;">
+  <div class="section-inner">
+    <div class="initiative-header fade-in">
+      <div class="initiative-number amber">4</div>
+      <div class="section-label">Initiative Four</div>
+      <h2 class="section-title">Turn your data into earned media</h2>
+    </div>
+
+    <div class="problem-box fade-in delay-1">
+      <h4>The Opportunity</h4>
+      <p>Atticus sits on a unique data asset &mdash; market share that enables proprietary claims no competitor can make. Approval rates by state, wait times, demographic trends, condition-level success rates. This data can fuel earned media coverage, build domain authority, and create the kind of linkable content assets that compound SEO over time.</p>
+    </div>
+
+    <div class="rec-grid" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+      <div class="rec-card fade-in delay-2">
+        <h4>Quarterly Data Reports</h4>
+        <p>Launch a &ldquo;State of Disability in America&rdquo; franchise:</p>
+        <ul>
+          <li>Approval rates by state (interactive map)</li>
+          <li>Average wait times trending over time</li>
+          <li>Most common qualifying conditions</li>
+          <li>Demographic breakdowns and regional patterns</li>
+        </ul>
+        <p style="margin-top:12px;">These reports become pitchable to journalists and high-authority linkable assets for SEO.</p>
+      </div>
+
+      <div class="rec-card fade-in delay-3">
+        <h4>Reactive PR Playbook</h4>
+        <p>When SSA policy changes, COLA adjustments, or disability legislation moves, Atticus should have pre-drafted responses ready:</p>
+        <ul>
+          <li>Template press statements for common scenarios</li>
+          <li>Pre-approved expert quotes from legal team</li>
+          <li>Data pulls that contextualize the news</li>
+          <li>Target: &lt;4 hour turnaround on any disability news cycle</li>
+        </ul>
+      </div>
+
+      <div class="rec-card fade-in delay-4">
+        <h4>Embeddable Data Visualizations</h4>
+        <p>Create interactive charts and maps other sites want to embed &mdash; earning backlinks at scale. Example: a state-by-state disability approval rate map that journalists and advocacy sites reference as the authoritative source.</p>
+      </div>
+
+      <div class="rec-card fade-in delay-5">
+        <h4>Expert Commentary Pipeline</h4>
+        <p>Position Atticus&rsquo;s legal team as go-to sources:</p>
+        <ul>
+          <li>Profiles on HARO/Connectively &amp; Qwoted</li>
+          <li>Direct journalist outreach with beat-specific pitches</li>
+          <li>Internal rapid-response workflow for media requests</li>
+          <li>Goal: 2&ndash;3 earned media placements per month within 6 months</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 7: EXPERIMENT FRAMEWORK
+     ========================================== -->
+<section class="section" id="experiments" style="min-height: auto; padding-top: 80px; padding-bottom: 80px;">
+  <div class="section-inner">
+    <div class="section-label fade-in">Experiment Framework</div>
+    <h2 class="section-title fade-in delay-1">Prioritize, test, learn, scale</h2>
+    <p class="fade-in delay-2" style="font-size:15px;color:var(--neutral-600);margin-bottom:32px;max-width:700px;">Each initiative is broken into testable experiments, scored using ICE (Impact, Confidence, Ease). Click column headers to sort.</p>
+
+    <div class="fade-in delay-2">
+      <table class="ice-table" id="iceTable">
+        <thead>
+          <tr>
+            <th data-sort="string">Experiment <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th data-sort="number">Impact <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th data-sort="number">Confidence <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th data-sort="number">Ease <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th data-sort="number" class="sorted">Score <span class="sort-arrow">&#9660;</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Inline email capture in top 20 articles</td>
+            <td>9</td><td>8</td><td>9</td>
+            <td><span class="ice-score high">8.7</span></td>
+          </tr>
+          <tr>
+            <td>Exit-intent modal on article pages</td>
+            <td>8</td><td>7</td><td>9</td>
+            <td><span class="ice-score high">8.0</span></td>
+          </tr>
+          <tr>
+            <td>DQ lead soft-landing page</td>
+            <td>9</td><td>8</td><td>7</td>
+            <td><span class="ice-score high">8.0</span></td>
+          </tr>
+          <tr>
+            <td>Post-referral email sequence</td>
+            <td>8</td><td>7</td><td>8</td>
+            <td><span class="ice-score mid">7.7</span></td>
+          </tr>
+          <tr>
+            <td>Content upgrade lead magnets (3 PDFs)</td>
+            <td>7</td><td>7</td><td>6</td>
+            <td><span class="ice-score mid">6.7</span></td>
+          </tr>
+          <tr>
+            <td>Direct mail welcome kit test</td>
+            <td>8</td><td>5</td><td>4</td>
+            <td><span class="ice-score mid">5.7</span></td>
+          </tr>
+          <tr>
+            <td>Quarterly data report launch</td>
+            <td>6</td><td>5</td><td>5</td>
+            <td><span class="ice-score low">5.3</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Gantt Chart -->
+    <div class="gantt fade-in delay-3">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:20px;">90-Day Implementation Roadmap</h3>
+      <div class="gantt-header">
+        <span></span>
+        <span>W1</span><span>W2</span><span>W3</span><span>W4</span>
+        <span>W5</span><span>W6</span><span>W7</span><span>W8</span>
+        <span>W9</span><span>W10</span><span>W11</span><span>W12</span>
+      </div>
+
+      <div class="gantt-row">
+        <div class="gantt-label">Email capture (inline + exit)</div>
+        <div class="gantt-cell" style="grid-column: 2 / 4; position:relative;">
+          <div class="gantt-bar" style="background:var(--blue);width:100%;left:0;">W1&ndash;W2</div>
+        </div>
+        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="gantt-label">DQ soft-landing + nurture</div>
+        <div class="gantt-cell"></div>
+        <div class="gantt-cell" style="grid-column: 3 / 6; position:relative;">
+          <div class="gantt-bar" style="background:var(--coral);width:100%;left:0;">W2&ndash;W4</div>
+        </div>
+        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="gantt-label">Post-referral sequence</div>
+        <div class="gantt-cell"></div><div class="gantt-cell"></div>
+        <div class="gantt-cell" style="grid-column: 4 / 8; position:relative;">
+          <div class="gantt-bar" style="background:var(--green);width:100%;left:0;">W3&ndash;W6</div>
+        </div>
+        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="gantt-label">Content lead magnets</div>
+        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+        <div class="gantt-cell" style="grid-column: 5 / 10; position:relative;">
+          <div class="gantt-bar" style="background:var(--amber);width:100%;left:0;">W4&ndash;W8</div>
+        </div>
+        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="gantt-label">Direct mail test</div>
+        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+        <div class="gantt-cell" style="grid-column: 7 / 12; position:relative;">
+          <div class="gantt-bar" style="background:#8b5cf6;width:100%;left:0;">W6&ndash;W10</div>
+        </div>
+        <div class="gantt-cell"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="gantt-label">Data report v1</div>
+        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+        <div class="gantt-cell" style="grid-column: 9 / 14; position:relative;">
+          <div class="gantt-bar" style="background:var(--navy);width:100%;left:0;">W8&ndash;W12</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 8: CLOSING
+     ========================================== -->
+<section class="section" id="closing">
+  <div class="section-inner" style="text-align:center;">
+    <div class="section-label fade-in" style="color:var(--blue-light);">In Closing</div>
+    <h2 class="section-title fade-in delay-1" style="color:white;">The engine is built.<br>Let&rsquo;s multiply it.</h2>
+    <p class="closing-text fade-in delay-2">
+      Atticus has done the hardest part &mdash; building trust, earning 16,000+ reviews, and creating a content engine that reaches people at every stage of the disability journey. The opportunity now is to extend that reach beyond the first visit. Every email captured, every disqualified lead nurtured, and every referral shepherded through the process compounds the value of the acquisition work that&rsquo;s already working.
+    </p>
+    <p class="closing-text fade-in delay-3" style="margin-bottom:48px;">
+      These aren&rsquo;t hypothetical ideas &mdash; they&rsquo;re testable experiments with clear metrics, realistic timelines, and a direct line to revenue. I&rsquo;m excited about the chance to build them.
+    </p>
+    <div class="fade-in delay-4">
+      <div class="closing-name">Eliana Uku</div>
+      <div class="closing-contact" style="margin-top:8px;">April 2026</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     JAVASCRIPT
+     ============================================ -->
+<script>
+(function() {
+  'use strict';
+
+  // ---- Scroll Progress Bar ----
+  const progressBar = document.getElementById('progressBar');
+  function updateProgress() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = progress + '%';
+  }
+
+  // ---- Dot Navigation Active State ----
+  const sections = document.querySelectorAll('.section');
+  const dotLinks = document.querySelectorAll('.dot-nav a');
+
+  function updateDotNav() {
+    let current = '';
+    sections.forEach(section => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= window.innerHeight / 2 && rect.bottom > window.innerHeight / 2) {
+        current = section.id;
+      }
+    });
+    dotLinks.forEach(link => {
+      link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+    });
+  }
+
+  // ---- Scroll-Triggered Fade-In ----
+  const fadeElements = document.querySelectorAll('.fade-in');
+  const fadeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        fadeObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+  fadeElements.forEach(el => {
+    // Make cover elements visible immediately
+    if (el.closest('#cover')) {
+      el.classList.add('visible');
+    } else {
+      fadeObserver.observe(el);
+    }
+  });
+
+  // ---- Counter Animation ----
+  const counters = document.querySelectorAll('.counter');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.target, 10);
+        const duration = 1200;
+        const start = performance.now();
+
+        function tick(now) {
+          const elapsed = now - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const ease = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(target * ease);
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  counters.forEach(el => counterObserver.observe(el));
+
+  // ---- Annotation Dots ----
+  const annotationDots = document.querySelectorAll('.annotation-dot');
+  let openAnnotation = null;
+
+  annotationDots.forEach(dot => {
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = 'annotation-' + dot.dataset.annotation;
+      const card = document.getElementById(id);
+
+      if (openAnnotation && openAnnotation !== card) {
+        openAnnotation.classList.remove('show');
+      }
+
+      card.classList.toggle('show');
+      openAnnotation = card.classList.contains('show') ? card : null;
+    });
+  });
+
+  document.addEventListener('click', () => {
+    if (openAnnotation) {
+      openAnnotation.classList.remove('show');
+      openAnnotation = null;
+    }
+  });
+
+  // ---- Tabs ----
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.dataset.tab;
+      const parent = btn.closest('.tabs');
+
+      parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+      btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    });
+  });
+
+  // ---- ICE Table Sorting ----
+  const table = document.getElementById('iceTable');
+  if (table) {
+    const headers = table.querySelectorAll('th');
+    let sortCol = 4;
+    let sortAsc = false;
+
+    headers.forEach((th, index) => {
+      th.addEventListener('click', () => {
+        if (sortCol === index) {
+          sortAsc = !sortAsc;
+        } else {
+          sortCol = index;
+          sortAsc = false;
+        }
+
+        headers.forEach(h => h.classList.remove('sorted'));
+        th.classList.add('sorted');
+
+        const tbody = table.querySelector('tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        const type = th.dataset.sort;
+
+        rows.sort((a, b) => {
+          let aVal = a.children[index].textContent.trim();
+          let bVal = b.children[index].textContent.trim();
+          if (type === 'number') {
+            aVal = parseFloat(aVal);
+            bVal = parseFloat(bVal);
+          }
+          if (aVal < bVal) return sortAsc ? -1 : 1;
+          if (aVal > bVal) return sortAsc ? 1 : -1;
+          return 0;
+        });
+
+        rows.forEach(row => tbody.appendChild(row));
+      });
+    });
+  }
+
+  // ---- Smooth Scroll Helper ----
+  window.smoothScroll = function(selector) {
+    const el = document.querySelector(selector);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // ---- Scroll Event Listener ----
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        updateProgress();
+        updateDotNav();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  // Initial calls
+  updateProgress();
+  updateDotNav();
+})();
+</script>
+</body>
+</html>
