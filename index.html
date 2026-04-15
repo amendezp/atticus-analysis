@@ -426,24 +426,29 @@ a:hover { text-decoration: underline; }
 
 /* Annotation card */
 .annotation-card {
-  position: absolute;
-  right: -380px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 320px;
+  position: relative;
+  left: 0;
+  width: 100%;
   background: rgba(255,255,255,0.07);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 12px;
   padding: 20px;
+  max-height: 0;
+  overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: all 0.4s var(--ease-out);
+  transition: max-height 0.4s var(--ease-out), opacity 0.3s var(--ease-out), padding 0.4s var(--ease-out), margin 0.4s var(--ease-out);
   z-index: 20;
+  margin-top: 0;
 }
 .annotation-card.show {
+  max-height: 300px;
   opacity: 1;
   pointer-events: auto;
+  padding: 20px;
+  margin-top: 8px;
+  margin-bottom: 4px;
 }
 .annotation-card h4 {
   font-size: 14px;
